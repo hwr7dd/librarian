@@ -1,0 +1,20 @@
+services:
+  librarian:
+    build: .
+    image: librarian:latest
+    container_name: librarian
+    ports:
+      - "8501:8501"
+    volumes:
+      - ./data:/data
+    environment:
+      LIBRARIAN_LLM_PROVIDER: ${LIBRARIAN_LLM_PROVIDER:-ollama}
+      LIBRARIAN_OLLAMA_MODEL: ${LIBRARIAN_OLLAMA_MODEL:-llama3.1}
+      # host.docker.internal lets the container reach Ollama running on
+      # your host machine. Works out of the box on Docker Desktop
+      # (Mac/Windows); the extra_hosts entry below makes it resolve on
+      # Linux too (Docker 20.10+).
+      OLLAMA_HOST: ${OLLAMA_HOST:-http://host.docker.internal:11434}
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    restart: unless-stopped
